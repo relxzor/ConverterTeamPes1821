@@ -623,6 +623,27 @@
         <article class="card">
           <div class="card-head">
             <div>
+              <h3>Auto Player Editor (PES18 ke PES21)</h3>
+              <p id="apeStats">Pilih file referensi PES18 dan target PES21.</p>
+            </div>
+            <div class="editor-toolbar">
+              <label>PES18 <input type="file" id="ape18" accept=".ted" class="select-input"></label>
+              <label>PES21 <input type="file" id="ape21" accept=".ted" class="select-input"></label>
+              <button class="btn-outline sm" id="apeRun">Jalankan</button>
+              <button class="btn-outline sm" id="apeDownload" disabled>Unduh hasil</button>
+            </div>
+          </div>
+          <div class="table-scroll tall">
+            <table class="pro-table">
+              <thead><tr><th>ID</th><th>Nama lama</th><th>Referensi PES18</th><th>Dicocokkan lewat</th><th>Sebelum &gt; sesudah</th><th>Status</th></tr></thead>
+              <tbody id="apeBody"></tbody>
+            </table>
+          </div>
+          <p>Playstyle dan COM Playstyle belum didukung: nilainya tidak diubah.</p>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
               <h3>Squad &amp; 25-Stat Bitfield Player Editor</h3>
               <p>Inspect decoded abilities (Pos, Age, Speed, Stamina, Tight Possession, Aggression) &amp; edit players.</p>
             </div>
@@ -854,5 +875,6 @@
   </div>
 
   <script src="script.js"></script>
+  <script src="auto-player-editor.js"></script>
 </body>
 </html>
