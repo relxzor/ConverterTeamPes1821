@@ -1,5 +1,5 @@
 /*!
- * PES Converter Pro v2.5.0
+ * PES Converter Pro v2.6.0
  * Copyright (c) 2026 Relxzor & Figo Patch. All Rights Reserved.
  * Proprietary Commercial License — Native PES18 -> PES21 SHA-256 & 25-Stat Bitfield Engine
  * Zero External Dependencies | 100% True Offline | Built-in SHA-256, XOR & ZIP Engine
@@ -1322,7 +1322,7 @@ function getConversionOptions() {
     convertKits: document.getElementById('optConvertKits').checked,
     autoRelink: document.getElementById('optAutoRelink').checked,
     patchKitBitfields: document.getElementById('relinkPatchKitBitfield').checked,
-    extraMode: document.getElementById('optExtraPlayers')?.value || 'add',
+    extraMode: document.getElementById('optExtraPlayers')?.value || 'fit',
     remapPlayerIds: document.getElementById('relinkRemapPlayerIds').checked,
     playerIdBase: Number(document.getElementById('relinkPlayerBaseInput').value) || 1048576,
     statPreset: document.getElementById('statPresetSelect').value,
@@ -1973,6 +1973,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     invalidateLastOutput('Compiling binary');
+    if (team.version === 'PES18' && state.donor) {
+      const donorId = readU32(state.donor.decrypted, TED_CONST.PES21.TEAM_ID_0);
+      const remap = document.getElementById('relinkRemapPlayerIds').checked;
+      if (team.targetTeamId !== donorId || remap) {
+        showToast(`Target ID mesti ${donorId} (ID donor) dan Shift Player IDs mesti off, kalau tak game tolak pemain.`, 'err');
+        return;
+      }
+    }
     try {
       const opts = getConversionOptions();
       const result = compileToPes21(team, state.donor, opts);
@@ -2333,5 +2341,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   updateDonorUI();
   invalidateLastOutput();
-  addLog('PES Converter Pro v2.5.0 initialized (Relxzor & Figo Patch). Offline SHA-256 signer & neutral 25-stat engine ready.', 'info');
+  addLog('PES Converter Pro v2.6.0 initialized (Relxzor & Figo Patch). Offline SHA-256 signer & neutral 25-stat engine ready.', 'info');
 });
