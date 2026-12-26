@@ -725,7 +725,7 @@
         session.filesProcessed += extracted.length;
         updateUploadCards();
         pushLiveLog(`Stage 6 OK: Ditemukan ${faceDb.size} folder face & ${minifaces.size} miniface DDS dari ${extracted.length} file.`, 'ok');
-        for (const w of meta.warnings.slice(0, 15)) pushLiveLog(`Face Scan Warning: ${w}`, 'warn');
+        for (const w of meta.warnings.slice(0, 40)) pushLiveLog(`Face Scan Warning: ${w}`, 'warn');
         return { detail: `${faceDb.size} faces • ${minifaces.size} DDS minifaces` };
       });
 
@@ -863,6 +863,9 @@
     window.AutoFaceRelinker.getState().faceDb = faceDb; // dipakai relinker untuk salin tekstur donor
 
     const prevMap = new Map(session.faceMappings.map((r) => [r.pes21Id, r]));
+    const players18All = session.inputs.pes18?.parsedTeam?.players || [];
+    const mappedIds = new Set(session.playerIdMap.map((pm) => pm.pes18Id).filter(Boolean));
+    const faceOf = window.AutoFaceRelinker.assignFaces(players18All.filter((p) => mappedIds.has(p.id)), faceDb);
     const faceRows = session.playerIdMap.map((pm) => {
       const prev = preserveOverrides ? prevMap.get(pm.pes21Id) : null;
       if (prev?.manualOverride) {
@@ -880,15 +883,16 @@
           note: hasFace ? `${faceDb.get(fid).fileCount} files (${faceDb.get(fid).ftexCount} .ftex)` : 'Dilewati secara manual.',
         };
       }
-      const fid = pm.pes18Id ? String(pm.pes18Id) : null;
-      const hasFace = fid && faceDb.has(fid);
+      const hit = faceOf.get(pm.pes18Id);
+      const fid = hit ? hit.key : (pm.pes18Id ? String(pm.pes18Id) : null);
+      const hasFace = !!hit;
       return {
         pes21Id: pm.pes21Id,
         pes18Id: pm.pes18Id,
         playerName: pm.updatedName,
         pes18Name: pm.pes18Name,
         originalFaceId: hasFace ? fid : null,
-        matchMethod: pm.matchMethod,
+        matchMethod: hit ? `${pm.matchMethod} • face: ${hit.how}` : pm.matchMethod,
         manualOverride: false,
         status: hasFace ? 'READY' : (fid ? 'FACE NOT FOUND' : 'PLAYER NOT MATCHED'),
         note: hasFace ? `${faceDb.get(fid).fileCount} files (${faceDb.get(fid).ftexCount} .ftex)` : `Folder face ${fid || '-'} tidak ada di ZIP`,
@@ -952,6 +956,23 @@
 
     session.faceRelinkItems = relinkItems;
 
+    // Laporan jelas: apa yang tidak dapat face, dan kenapa
+    for (const r of faceRows) {
+      const how = faceOf.get(r.pes18Id)?.how;
+      if (how && how !== 'ID folder') pushLiveLog(`Face ${r.originalFaceId} -> ${r.playerName} (dipadankan ikut: ${how})`, 'info');
+    }
+    const noFace = faceRows.filter((r) => r.status === 'FACE NOT FOUND' || r.status === 'PLAYER NOT MATCHED');
+    if (noFace.length) {
+      pushLiveLog(`${noFace.length} pemain tiada folder face: ${noFace.map((r) => `${r.playerName} (${r.pes18Id || 'tiada padanan'})`).join(', ')}`, 'warn');
+    }
+    const taken = new Set(faceRows.map((r) => r.originalFaceId).filter(Boolean));
+    const spare = [...faceDb].filter(([k]) => !taken.has(k)).map(([, e]) => e.rootPath || '(akar ZIP)');
+    if (spare.length) pushLiveLog(`${spare.length} folder face tidak dipakai: ${spare.join(', ')}`, 'warn');
+    const dropped = players18All.filter((p) => !mappedIds.has(p.id));
+    if (dropped.length) {
+      pushLiveLog(`${dropped.length} pemain PES18 tiada slot di PES21: ${dropped.map((p) => p.name).join(', ')}. Pilih "Create Extra IDs" untuk masukkan semua.`, 'warn');
+    }
+
     // Always start from clean preFaceTedBytes snapshot so cleared overrides restore original flags accurately!
     const baseTed = session.preFaceTedBytes || session.finalTedBytes;
     session.faceFixAppliedCount = 0;
@@ -1012,7 +1033,10 @@
 
     for (const row of session.faceMappings) {
       const origId = row.originalFaceId || (row.pes18Id ? String(row.pes18Id) : null);
-      const found = origId ? (minifaces.get(origId) || (row.pes18Id ? minifaces.get(String(row.pes18Id)) : null)) : null;
+      const player = (session.inputs.pes18?.parsedTeam?.players || []).find((p) => p.id === row.pes18Id) || { id: row.pes18Id };
+      const found = origId
+        ? window.AutoFaceRelinker.minifaceForPlayer(minifaces, player, row.originalFaceId, session.faceScan.faceDb)
+        : null;
       if (found) {
         const validDds = window.AutoFaceRelinker.isDds(found.data);
         miniList.push({
@@ -1020,7 +1044,7 @@
           pes21Id: row.pes21Id,
           playerName: row.playerName,
           sourcePath: found.path,
-          liveCpkPath: `common/render/symbol/player/player_${row.pes21Id}.dds`,
+          liveCpkPath: `common/render/symbol/player/${row.pes21Id}.dds`,
           byIdPath: `${row.pes21Id}.dds`,
           size: found.data.length,
           data: new Uint8Array(found.data),
@@ -1657,7 +1681,7 @@
 
     const okCnt = session.minifaceItems.filter((m) => m.status === 'RELINKED').length;
     const missCnt = session.minifaceItems.filter((m) => m.status === 'MISSING').length;
-    sum.textContent = `Relinked DDS: ${okCnt}/${session.minifaceItems.length} | Missing: ${missCnt} | Path: common/render/symbol/player/player_<ID>.dds`;
+    sum.textContent = `Relinked DDS: ${okCnt}/${session.minifaceItems.length} | Missing: ${missCnt} | Path: common/render/symbol/player/<ID>.dds`;
 
     const query = ($('v5MiniSearch')?.value || '').trim().toLowerCase();
     const filterSt = $('v5MiniFilter')?.value || 'ALL';
