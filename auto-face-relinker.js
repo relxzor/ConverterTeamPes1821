@@ -1524,6 +1524,13 @@
         dec[off] &= ~0x03;
         fixed++;
       }
+      const offCopy = M21.PLAYERS_START + p.slot * M21.PLAYER_STRIDE + 0xf8;
+      const copyFrom = dec.subarray(offCopy, offCopy + 4);
+      const id = new DataView(dec.buffer, dec.byteOffset + offCopy, 4).getUint32(0, true);
+      if (id && id !== p.id) {
+        copyFrom.fill(0);
+        fixed++;
+      }
     }
     return fixed ? { fixed, bytes: packTedBinary(new Uint8Array(u.headerRaw), u.rot, dec).bytes } : null;
   }
