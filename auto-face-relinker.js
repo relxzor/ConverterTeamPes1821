@@ -489,6 +489,10 @@
    * A path to textures that are not in the ZIP (game / other mod assets) must stay as it is,
    * otherwise the texture disappears in game.
    */
+  // Hanya tekstur kongsi (mata/gigi/mulut) milik ID lain boleh datang dari game.
+  // face_* / hair_* mesti ada dalam ZIP, walaupun nama folder lain dari ID dalam FMDL.
+  const isShared = (oldId, absent, ctx) => String(oldId) !== String(ctx.ownId) && !absent.some((f) => /^(face|hair)_/i.test(f));
+
   function planTexturePath(info, str, oldId, ctx) {
     const files = [...new Set(info.textures.filter((t) => t.pathIdx === str.index).map((t) => texBase(t.file)))];
     if (!files.length) return false; // not a texture reference
@@ -502,7 +506,7 @@
     if (!found.length) {
       // If referencing ANOTHER face ID (e.g. shared base-game eye/teeth/oral/hair), keep path untouched as external warning.
       // Only treat as fatal missing if this face's OWN folder has none of its referenced textures!
-      if (String(oldId) !== String(ctx.ownId)) {
+      if (isShared(oldId, absent, ctx)) {
         ctx.external.add(note);
       } else {
         ctx.missing.add(note);
@@ -510,7 +514,7 @@
       return false;
     }
     if (absent.length) {
-      if (String(oldId) !== String(ctx.ownId)) ctx.external.add(note);
+      if (isShared(oldId, absent, ctx)) ctx.external.add(note);
       else ctx.missing.add(note);
     }
     return true;
