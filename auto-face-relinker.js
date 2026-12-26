@@ -728,47 +728,72 @@
   function detectFaceRootPath(filePath) {
     const parts = filePath.split('/');
     const lower = parts.map((p) => p.toLowerCase());
+    // "54861/face/face.fpk" milik folder 54861, bukan folder bernama "face"
+    const rootOf = (end) => {
+      let n = end;
+      while (n > 1 && /^(face|data)$/i.test(parts[n - 1])) n--;
+      return parts.slice(0, n).join('/');
+    };
 
-    // Look for standard Fox Engine markers inside path
+    // Look for standard Fox Engine markers inside path ('' = face berada di akar ZIP)
     for (let i = 0; i < lower.length; i++) {
-      if (lower[i] === '#win' && i >= 1) {
-        return parts.slice(0, i).join('/');
-      }
-      if (lower[i] === 'sourceimages' && i >= 1) {
-        return parts.slice(0, i).join('/');
-      }
-      if (lower[i] === 'common' && i >= 1 && lower[i + 1] === 'character0') {
-        return parts.slice(0, i).join('/');
-      }
+      if (lower[i] === '#win' || lower[i] === 'sourceimages') return rootOf(i);
+      if (lower[i] === 'common' && lower[i + 1] === 'character0' && i >= 1) return rootOf(i);
     }
 
     // Fallback: direct parent folder of a loose face.fpk / face.fpkd / .fmdl / .ftex
     const fname = lower[lower.length - 1];
-    if (
-      (fname === 'face.fpk' || fname === 'face.fpkd' || fname.endsWith('.fmdl') || fname.endsWith('.ftex')) &&
-      parts.length >= 2
-    ) {
-      return parts.slice(0, parts.length - 1).join('/');
+    if (fname === 'face.fpk' || fname === 'face.fpkd') return rootOf(parts.length - 1);
+    if ((fname.endsWith('.fmdl') || fname.endsWith('.ftex')) && parts.length >= 2) {
+      return rootOf(parts.length - 1);
     }
     return null;
   }
 
+  function faceFolderLabel(rootPath) {
+    const parts = rootPath.split('/').filter(Boolean);
+    while (parts.length > 1 && /^(face|faces|data|real|#win)$/i.test(parts[parts.length - 1])) parts.pop();
+    return parts[parts.length - 1] || '';
+  }
+
   function extractNumericIdFromFolder(rootPath) {
-    const leaf = rootPath.split('/').pop() || '';
+    const leaf = faceFolderLabel(rootPath);
     if (/^\d{2,10}$/.test(leaf)) return leaf;
     const prefixMatch = /^(\d{2,10})[_\-\s]/.exec(leaf);
     if (prefixMatch) return prefixMatch[1];
     const suffixMatch = /[_\-\s](\d{2,10})$/.exec(leaf);
     if (suffixMatch) return suffixMatch[1];
-    return null;
+    // "Nama (54861)", "54861. Nama", "face54861"
+    const groups = (leaf.match(/\d+/g) || []).filter((g) => g.length >= 4 && g.length <= 10);
+    return groups.length === 1 ? groups[0] : null;
+  }
+
+  /* ZIP di dalam ZIP (cth. 54861.zip) dibuka terus ke dalam senarai fail yang sama */
+  async function expandNestedZips(files, warnings) {
+    for (let i = files.length - 1; i >= 0; i--) {
+      const f = files[i];
+      if (/\.(rar|7z)$/i.test(f.path)) warnings.push(`"${f.path}" tidak boleh dibuka: tukar ke .zip dahulu.`);
+      if (!/\.zip$/i.test(f.path)) continue;
+      try {
+        const base = f.path.replace(/\.zip$/i, '');
+        const inner = await extractZipArchive(f.data);
+        files.splice(i, 1, ...inner.filter((x) => !/\.zip$/i.test(x.path))
+          .map((x) => ({ ...x, path: `${base}/${x.path}` })));
+      } catch (err) {
+        warnings.push(`ZIP dalaman "${f.path}" gagal dibuka: ${err.message}`);
+      }
+    }
   }
 
   async function scanFaceCollectionFiles(extractedFiles) {
+    const warnings = [];
+    await expandNestedZips(extractedFiles, warnings);
+
     // 1. Discover all unique face root directories dynamically
     const rootSet = new Set();
     for (const f of extractedFiles) {
       const root = detectFaceRootPath(f.path);
-      if (root) rootSet.add(root);
+      if (root !== null) rootSet.add(root);
     }
 
     // Sort longest-first so nested roots match accurately
@@ -777,10 +802,10 @@
 
     for (const f of extractedFiles) {
       for (const r of roots) {
-        if (f.path.startsWith(`${r}/`)) {
+        if (!r || f.path.startsWith(`${r}/`)) {
           grouped.get(r).push({
             fullPath: f.path,
-            relPath: f.path.slice(r.length + 1),
+            relPath: (r ? f.path.slice(r.length + 1) : f.path).replace(/^((face|data)\/)+/i, ''),
             data: f.data,
             size: f.size,
           });
@@ -792,7 +817,6 @@
     // 2. Analyze each discovered face directory & read internal FMDL Face IDs
     const faceDb = new Map();
     const duplicateIds = [];
-    const warnings = [];
     let processed = 0;
 
     for (const [rootPath, files] of grouped.entries()) {
@@ -822,12 +846,7 @@
 
       const folderId = extractNumericIdFromFolder(rootPath);
       const internalList = Array.from(internalIds);
-      const resolvedId = folderId || internalList[0] || null;
-
-      if (!resolvedId) {
-        warnings.push(`Folder "${rootPath}" dilewati: tidak ditemukan ID numerik maupun path /face/real/<ID>/ di FMDL.`);
-        continue;
-      }
+      const label = faceFolderLabel(rootPath);
 
       if (folderId && internalList.length && !internalList.includes(folderId)) {
         warnings.push(
@@ -835,9 +854,20 @@
         );
       }
 
-      const entry = {
-        faceId: resolvedId,
+      // Tiada folder yang dibuang: folder tanpa nombor disimpan ikut namanya
+      let key = folderId || label || internalList[0] || 'face';
+      if (faceDb.has(key)) {
+        if (folderId) duplicateIds.push({ faceId: key, first: faceDb.get(key).rootPath, duplicate: rootPath });
+        let n = 2;
+        while (faceDb.has(`${key} (${n})`)) n++;
+        warnings.push(`Dua folder bernama "${key}": "${rootPath}" disimpan sebagai "${key} (${n})".`);
+        key = `${key} (${n})`;
+      }
+
+      faceDb.set(key, {
+        faceId: key,
         folderId,
+        label,
         internalFaceIds: internalList,
         rootPath,
         files,
@@ -847,14 +877,7 @@
         ftexCount,
         looseFmdlCount,
         totalSize,
-      };
-
-      if (faceDb.has(resolvedId)) {
-        duplicateIds.push({ faceId: resolvedId, first: faceDb.get(resolvedId).rootPath, duplicate: rootPath });
-        warnings.push(`Face ID ganda (${resolvedId}) terdeteksi di ZIP: "${rootPath}" diabaikan (mempertahankan "${faceDb.get(resolvedId).rootPath}").`);
-      } else {
-        faceDb.set(resolvedId, entry);
-      }
+      });
 
       processed++;
       if (processed % 5 === 0) await yieldUI();
@@ -968,6 +991,47 @@
     return Math.max(levScore, levScore * 0.65 + tokScore * 0.35);
   }
 
+  /* ---------- Padankan folder face dengan pemain PES18 ----------
+   * Ikut urutan keyakinan; setiap folder dipakai sekali, padanan yang kabur ditinggalkan. */
+  const faceNameText = (label) => String(label || '')
+    .replace(/\d{2,}/g, ' ')
+    .replace(/[_\-.()[\]]/g, ' ')
+    .replace(/(^|\s)(faces?|v\d)(?=\s|$)/gi, ' ');
+
+  function assignFaces(players, faceDb) {
+    const result = new Map();
+    const used = new Set();
+    const give = (p, key, how) => { result.set(p.id, { key, how }); used.add(key); };
+
+    for (const p of players) {
+      const key = String(p.id);
+      if (faceDb.get(key)?.folderId === key) give(p, key, 'ID folder');
+    }
+
+    const pass = (how, test) => {
+      const open = players.filter((p) => !result.has(p.id)).map((p) => ({
+        p,
+        keys: [...faceDb].filter(([k, e]) => !used.has(k) && test(p, e)).map(([k]) => k),
+      }));
+      const claims = new Map();
+      for (const { keys } of open) for (const k of keys) claims.set(k, (claims.get(k) || 0) + 1);
+      for (const { p, keys } of open) {
+        if (keys.length === 1 && claims.get(keys[0]) === 1) give(p, keys[0], how);
+      }
+    };
+    const sameAs = (e, name) => {
+      const k = compactName(faceNameText(e.label));
+      return !!k && k === compactName(name);
+    };
+
+    pass('Nama folder', (p, e) => sameAs(e, p.name));
+    pass('Nama jersi', (p, e) => sameAs(e, p.shirt || p.shirtName));
+    pass('ID dalam model', (p, e) => !e.folderId && (e.internalFaceIds || []).includes(String(p.id)));
+    pass('Nama folder mirip (semak)', (p, e) =>
+      compactName(faceNameText(e.label)).length >= 4 && nameSimilarity(faceNameText(e.label), p.name) >= 0.85);
+    return result;
+  }
+
   function getAutoEditReferenceMap(pes18Team, pes21Team) {
     const ape = window.AutoPlayerEditor?.getLastResult?.();
     if (!ape || !Array.isArray(ape.records) || !ape.records.length) return null;
@@ -993,6 +1057,7 @@
     const autoEditMap = getAutoEditReferenceMap(pes18Team, pes21Team);
 
     const usedSrcIds = new Set();
+    const faceOf = assignFaces(srcPlayers, faceDb);
     const assigned = new Map(); // dst.id -> { src, method, score, candidates }
 
     // Helper: assign strictly 1:1 unique matches for a given tier
@@ -1090,20 +1155,21 @@
       }
 
       const srcIdStr = String(match.src.id);
-      const faceFound = faceDb.has(srcIdStr);
+      const faceKey = faceOf.get(match.src.id)?.key || null;
+      const faceFound = !!faceKey;
       return {
         pes21PlayerId: d.id,
         pes21Name: d.name,
         pes21Pos: d.posLabel,
         pes18PlayerId: match.src.id,
         pes18Name: match.src.name,
-        originalFaceId: faceFound ? srcIdStr : null,
+        originalFaceId: faceKey,
         matchMethod: match.method,
         ambiguousCandidates: [],
         manualOverride: false,
         status: faceFound ? 'READY' : 'FACE NOT FOUND',
         note: faceFound
-          ? `${faceDb.get(srcIdStr).fileCount} files (${faceDb.get(srcIdStr).ftexCount} .ftex)`
+          ? `${faceDb.get(faceKey).fileCount} files (${faceDb.get(faceKey).ftexCount} .ftex) • ${faceOf.get(match.src.id).how}`
           : `Folder face ID ${srcIdStr} tidak ditemukan di ZIP.`,
       };
     });
@@ -1191,7 +1257,7 @@
     }
 
     const ctx = {
-      ownId: String(faceEntry.folderId || faceEntry.faceId),
+      ownId: String(faceEntry.folderId || faceEntry.internalFaceIds?.[0] || faceEntry.faceId),
       missing: new Set(),
       external: new Set(),
       hasLocal: (base) => !!findFtex(files, base),
@@ -1390,21 +1456,34 @@
   else addBrightenControl();
 
   /* ---------- Minifaces ---------- */
-  const MINIFACE_RE = /^(?:player_)?(\d{2,10})\.(dds|png)$/i;
+  // 54861.dds, player_54861.dds, 54861_Nama.dds
+  const MINIFACE_RE = /^(?:(?:player[_\- ]?)?(\d{2,10})|(?:player[_\- ]?)?(\d{4,10})[_\- ][^/]*)\.(dds|png)$/i;
   const isDds = (d) => d.length > 128 && d[0] === 0x44 && d[1] === 0x44 && d[2] === 0x53 && d[3] === 0x20;
   const isMinifacePath = (p) => !/\/sourceimages\//i.test(`/${p}`) && MINIFACE_RE.test(p.split('/').pop());
+  // Miniface yang dinamakan ikut pemain: hanya dalam folder miniface/portrait atau di akar ZIP
+  const isNamedMiniface = (p) => /\.dds$/i.test(p) && !/\/sourceimages\//i.test(`/${p}`) &&
+    (!p.includes('/') || /(mini|portrait)[^/]*\/[^/]+$/i.test(p)) &&
+    !/^(face|hair|eye|oral|teeth|portrait)([_.]|$)/i.test(p.split('/').pop());
 
   function collectMinifaces(extractedFiles, faceDb, warnings) {
     const found = new Map();
     for (const f of extractedFiles) {
-      if (!isMinifacePath(f.path)) continue;
-      const [, id, ext] = MINIFACE_RE.exec(f.path.split('/').pop());
-      if (ext.toLowerCase() !== 'dds' || !isDds(f.data)) {
+      const file = f.path.split('/').pop();
+      let key = null;
+      if (isMinifacePath(f.path)) {
+        const m = MINIFACE_RE.exec(file);
+        key = m[1] || m[2];
+      } else if (isNamedMiniface(f.path)) {
+        const name = compactName(faceNameText(file.replace(/\.dds$/i, '')));
+        if (name) key = `name:${name}`;
+      }
+      if (!key) continue;
+      if (!isDds(f.data)) {
         warnings.push(`Miniface "${f.path}" bukan DDS valid; game butuh .dds (tidak dikonversi).`);
-      } else if (found.has(id)) {
-        warnings.push(`Miniface ganda untuk ID ${id}: "${f.path}" diabaikan.`);
+      } else if (found.has(key)) {
+        warnings.push(`Miniface ganda untuk ${key.replace('name:', '')}: "${f.path}" diabaikan.`);
       } else {
-        found.set(id, { path: f.path, data: f.data });
+        found.set(key, { path: f.path, data: f.data });
       }
     }
     for (const [id, face] of faceDb) {
@@ -1414,13 +1493,23 @@
     return found;
   }
 
+  /* Ikut ID pemain PES18, kemudian portrait/ID folder face miliknya, kemudian nama */
+  function minifaceForPlayer(minifaces, player, faceKey, faceDb) {
+    const folderId = faceKey ? faceDb?.get(faceKey)?.folderId : null;
+    const keys = [player.id && String(player.id), faceKey, folderId];
+    for (const name of [player.name, player.shirt || player.shirtName]) {
+      const k = compactName(name);
+      if (k) keys.push(`name:${k}`);
+    }
+    for (const k of keys) if (k && minifaces.has(k)) return minifaces.get(k);
+    return null;
+  }
+
   function minifaceFor(row) {
     if (row.status === 'AMBIGUOUS' || row.status === 'DUPLICATE TARGET ID') return null;
-    return (
-      afrState.minifaces.get(String(row.pes18PlayerId)) ||
-      afrState.minifaces.get(String(row.originalFaceId)) ||
-      null
-    );
+    if (!row.pes18PlayerId && !row.originalFaceId) return null;
+    const player = { id: row.pes18PlayerId, name: row.pes18PlayerId ? row.pes18Name : '' };
+    return minifaceForPlayer(afrState.minifaces, player, row.originalFaceId, afrState.faceDb);
   }
 
   /* The game shows its generated face instead of the folder face while "edited face/hair" is set */
@@ -1601,7 +1690,7 @@
         const mini = minifaceFor(row);
         const target = row.pes21PlayerId;
         zipEntries.push({
-          name: `Face_Relink_Output/Relinked_Faces/common/render/symbol/player/player_${target}.dds`,
+          name: `Face_Relink_Output/Relinked_Faces/common/render/symbol/player/${target}.dds`,
           data: mini.data,
         });
         zipEntries.push({ name: `Face_Relink_Output/Minifaces_By_ID/${target}.dds`, data: mini.data });
@@ -2160,6 +2249,8 @@
     buildFaceMappings,
     readTedTeamPlayers,
     collectMinifaces,
+    assignFaces,
+    minifaceForPlayer,
     isDds,
     buildFaceFixTed,
     brightenFtex,
