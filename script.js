@@ -746,6 +746,9 @@ function compileToPes21(team, donorObj, options, overrideTargetId = null) {
     writeCString(rec21, 0xb0, 64, shirtClean, strictPad);
 
     writeU32(rec21, 0xf0, finalPid);
+    // +0xF8 = "base copy" appearance ID. A donor/transferred player can carry another player's ID
+    // here, which makes PES 2021 show that face and ignore the face folder of finalPid.
+    if (!isSource21) writeU32(rec21, 0xf8, 0);
     if (options.keepAppearance && p.appearance60 && p.appearance60.length === 60) {
       rec21.set(p.appearance60, 0xfc);
     }
