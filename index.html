@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PES 2018 Team Convert PES 2021 — PES Player Studio v5.1</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- PERSISTENT BACKGROUND AUDIO ACROSS ALL VIEWS -->
+  <audio id="bgMusic" src="lagu.mp3" autoplay loop preload="auto"></audio>
+
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <svg class="crown-icon" viewBox="0 0 64 40" fill="none">
+            <path d="M6 32L2 10L18 20L32 4L46 20L62 10L58 32H6Z" fill="url(#crownGrad)" stroke="#E9D5FF" stroke-width="2" />
+            <rect x="6" y="34" width="52" height="4" rx="2" fill="#A855F7" />
+            <defs>
+              <linearGradient id="crownGrad" x1="2" y1="4" x2="62" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F8FAFC" />
+                <stop offset="0.55" stop-color="#C084FC" />
+                <stop offset="1" stop-color="#7C3AED" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="brand-wordmark">PES</div>
+          <div class="brand-sub">PLAYER STUDIO</div>
+          <span class="brand-version">v5.1.0 • ALL-IN-ONE</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-group-label">CONVERSION HUB</div>
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <span>All-in-One Dashboard</span>
+        </button>
+
+        <div class="nav-group-label">OUTPUT INFORMATION</div>
+        <button class="nav-item" data-view="players">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Player Editor</span>
+          <span class="nav-badge" id="navPlayerBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="faces">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          <span>Face Relinker</span>
+          <span class="nav-badge" id="navFaceBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="minifaces">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M7 20a5 5 0 0 1 10 0"/></svg>
+          <span>Miniface Relinker</span>
+          <span class="nav-badge" id="navMiniBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="kits">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+          <span>Kit Relinker</span>
+          <span class="nav-badge" id="navKitBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="report">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Conversion Report</span>
+        </button>
+
+        <div class="nav-group-label">STUDIO UTILITIES</div>
+        <button class="nav-item" data-view="converter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span>Team &amp; Tactics</span>
+        </button>
+        <button class="nav-item" data-view="relink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Relink ID Team</span>
+        </button>
+        <button class="nav-item" data-view="database">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>Database &amp; Sider</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+        <button class="nav-item" data-view="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>About &amp; Specs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="promo-card">
+          <svg class="promo-crown" viewBox="0 0 36 24" fill="none">
+            <path d="M4 20L2 6L11 12L18 2L25 12L34 6L32 20H4Z" fill="#A855F7" stroke="#E9D5FF" stroke-width="1.5"/>
+          </svg>
+          <h4>PES Player Studio<br/>All-in-One v5.1</h4>
+          <p>Team • Auto Edit • Face • Mini • Kits</p>
+          <span class="pill-tag">PES18 &rarr; PES21</span>
+        </div>
+        <div class="engine-footnote">
+          <span>&copy; 2026 RELXZOR &amp; FIGO PATCH</span>
+          <small>100% True Offline • Zero External Calls</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>PES 2018 Team Convert PES 2021</h1>
+          <p>PES Player Studio v5.1 — One Dashboard, One Click, Complete Conversion</p>
+        </div>
+
+        <div class="topbar-badges">
+          <div class="status-pill">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5L10.5 4.4V11.6H3V5.5ZM11.5 4.3L21 3V11.6H11.5V4.3ZM3 12.6H10.5V19.7L3 18.6V12.6ZM11.5 12.6H21V21L11.5 19.8V12.6Z"/></svg>
+            <div>
+              <strong>PC / Windows</strong>
+              <span>100% Local Offline</span>
+            </div>
+          </div>
+
+          <button class="audio-pill" id="musicToggleBtn" type="button" title="Mute / Off Mute lagu.mp3" style="cursor:pointer; color:inherit; font-family:inherit;">
+            <span class="audio-btn">
+              <svg id="musicIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <svg id="musicIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </span>
+            <div class="audio-meta">
+              <strong id="musicStatusLabel">Mute Lagu</strong>
+            </div>
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-toggle warn-border" id="donorStatusBtn" title="Upload PES21 Target Team (.ted)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span id="donorStatusText">PES21 Target: Not Loaded</span>
+          </button>
+
+          <div class="user-chip">
+            <div class="user-avatar">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-5 0-9 2.5-9 5.5V21h18v-1.5C21 16.5 17 14 12 14z"/></svg>
+            </div>
+            <div class="user-meta">
+              <strong>Relxzor &amp; Figo</strong>
+              <span>Studio Edition v5.1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- HERO BANNER -->
+      <section class="hero-banner">
+        <div class="hero-copy">
+          <div class="hero-headline">
+            <span class="hero-ver">PES 18</span>
+            <span class="hero-arrow">&rarr;</span>
+            <span class="hero-ver">PES 21</span>
+          </div>
+          <div class="hero-sub">PES PLAYER STUDIO v5.0 — ALL-IN-ONE CONVERTER</div>
+          <p>Satu Dashboard. Satu Klik. Team Conversion, Auto Player Edit, Face + Miniface Relinker, Enhanced Face Quality &amp; Kit Relinker terintegrasi penuh.</p>
+        </div>
+        <div class="hero-logos">
+          <div class="game-badge pes18">
+            <small>SOURCE FORMAT</small>
+            <strong>PES <span>2018</span></strong>
+            <span class="magic-tag">0x00010017</span>
+          </div>
+          <div class="chevrons">&raquo;&raquo;</div>
+          <div class="game-badge pes21">
+            <small>TARGET FORMAT</small>
+            <strong>PES <span>2021</span></strong>
+            <span class="magic-tag">0x00010018</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 1: ALL-IN-ONE CONVERSION DASHBOARD ==================== -->
+      <div class="view-section active" id="view-dashboard">
+        <!-- 4 ORGANIZED UPLOAD PANELS -->
+        <section class="v5-upload-grid">
+          <!-- UPLOAD 1: PES18 ORIGINAL TEAM (.TED) -->
+          <article class="v5-upload-card" id="v5Card18">
+            <div class="v5-upload-top">
+              <div class="v5-upload-ico pes18">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="v5-top-right"><span class="v5-valid-pill req" id="v5Badge18">REQUIRED</span><button type="button" class="v5-clear-btn hidden" id="v5Clear18" title="Hapus file PES18">&times;</button></div>
+            </div>
+            <h3>1. PES18 ORIGINAL TEAM</h3>
+            <span class="v5-ext-tag">Format: .TED (8,128 B)</span>
+            <p class="v5-upload-meta" id="v5Meta18">Drop atau klik untuk upload file .TED tim PES 2018 asli.</p>
+            <input type="file" id="v5Input18" accept=".ted" hidden />
+          </article>
+
+          <!-- UPLOAD 2: PES21 TARGET TEAM (.TED) -->
+          <article class="v5-upload-card" id="v5Card21">
+            <div class="v5-upload-top">
+              <div class="v5-upload-ico pes21">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="v5-top-right"><span class="v5-valid-pill req" id="v5Badge21">REQUIRED</span><button type="button" class="v5-clear-btn hidden" id="v5Clear21" title="Hapus file PES21">&times;</button></div>
+            </div>
+            <h3>2. PES21 TARGET TEAM</h3>
+            <span class="v5-ext-tag">Format: .TED (14,820 B)</span>
+            <p class="v5-upload-meta" id="v5Meta21">Drop atau klik untuk upload file .TED tim PES 2021 target.</p>
+            <input type="file" id="v5Input21" accept=".ted" hidden />
+          </article>
+
+          <!-- UPLOAD 3: FACE COLLECTION + MINIFACES (.ZIP) -->
+          <article class="v5-upload-card" id="v5CardFaceZip">
+            <div class="v5-upload-top">
+              <div class="v5-upload-ico face">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              </div>
+              <div class="v5-top-right"><span class="v5-valid-pill opt" id="v5BadgeFaceZip">OPTIONAL</span><button type="button" class="v5-clear-btn hidden" id="v5ClearFaceZip" title="Hapus Face ZIP">&times;</button></div>
+            </div>
+            <h3>3. FACE + MINIFACES</h3>
+            <span class="v5-ext-tag">Format: .ZIP (FPK / FTEX / DDS)</span>
+            <p class="v5-upload-meta" id="v5MetaFaceZip">Drop atau klik untuk upload ZIP koleksi Face + Miniface DDS PES 18.</p>
+            <input type="file" id="v5InputFaceZip" accept=".zip" hidden />
+          </article>
+
+          <!-- UPLOAD 4: KITS COLLECTION (.ZIP) -->
+          <article class="v5-upload-card" id="v5CardKitZip">
+            <div class="v5-upload-top">
+              <div class="v5-upload-ico kit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+              </div>
+              <div class="v5-top-right"><span class="v5-valid-pill opt" id="v5BadgeKitZip">OPTIONAL</span><button type="button" class="v5-clear-btn hidden" id="v5ClearKitZip" title="Hapus Kit ZIP">&times;</button></div>
+            </div>
+            <h3>4. KITS COLLECTION</h3>
+            <span class="v5-ext-tag">Format: .ZIP (home / away / gk .png)</span>
+            <p class="v5-upload-meta" id="v5MetaKitZip">Drop atau klik untuk upload ZIP koleksi Kits (home.png, away.png, gk.png).</p>
+            <input type="file" id="v5InputKitZip" accept=".zip" hidden />
+          </article>
+        </section>
+
+        <!-- ONE-CLICK ACTION BAR + CONVERSION OPTIONS -->
+        <article class="card v5-control-bar">
+          <div class="v5-options-row">
+            <label class="v5-opt-item">
+              <span>Stat Formula</span>
+              <select id="v5StatPreset" class="select-input">
+                <option value="realistic">Konami Realistic (Exact 25-Stat)</option>
+                <option value="boost">+3 Modern Boost</option>
+                <option value="classic">-2 Classic Balance</option>
+              </select>
+            </label>
+
+            <label class="v5-opt-item">
+              <span>Enhanced Face Quality (DXT5)</span>
+              <select id="v5EnhanceGamma" class="select-input">
+                <option value="0.9">Subtle Enhance (Gamma 0.90)</option>
+                <option value="0.8">Bright Enhance (Gamma 0.80)</option>
+                <option value="1">Off (Original FTEX)</option>
+              </select>
+            </label>
+
+            <label class="v5-opt-item">
+              <span>Surplus Squad Slots</span>
+              <select id="v5ExtraMode" class="select-input">
+                <option value="fit">Fit Donor Slots (Safe)</option>
+                <option value="add">Create Extra IDs</option>
+              </select>
+            </label>
+
+            <label class="v5-opt-check">
+              <input type="checkbox" id="v5SyncAppearance" checked />
+              <div>
+                <strong>Sync Body/Face (60B)</strong>
+                <span>Auto Edit Fox Build</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="v5-cta-wrap">
+            <div class="v5-cta-tools">
+              <button class="btn-outline sm" id="v5PreflightBtn" type="button" disabled>Pre-Flight Check</button>
+              <button class="btn-ghost-sm" id="v5ResetSessionBtn" type="button">Reset Session</button>
+              <button class="btn-outline sm hidden" id="v5ResumeBtn" type="button" disabled>Resume Failed Stage</button>
+            </div>
+            <button class="btn-convert-hero v5-hero-cta" id="v5StartConversionBtn" type="button" disabled>
+              <span class="convert-spin-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+              </span>
+              <div class="convert-text">
+                <strong>START COMPLETE CONVERSION</strong>
+                <span>Run All 13 Stages: Team • Auto Edit • Face • Miniface • Enhance • Kits</span>
+              </div>
+              <span class="cta-chevron">&rsaquo;</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- LIVE CONVERSION PROCESS (13 STAGES + PROGRESS BAR + LIVE LOG) -->
+        <article class="card v5-live-card">
+          <div class="card-head compact">
+            <div class="card-title-group">
+              <span class="card-icon sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </span>
+              <div>
+                <h3>Live Conversion Process</h3>
+                <p id="v5ProgressHeadline">Siap menjalankan Complete Conversion.</p>
+              </div>
+            </div>
+            <div class="v5-progress-badges">
+              <span class="mono-pill" id="v5FilesCounter">0 file(s) processed</span>
+              <strong class="mono accent v5-big-pct" id="v5ProgressPct">0%</strong>
+            </div>
+          </div>
+
+          <div class="v5-progress-track">
+            <div class="v5-progress-fill" id="v5ProgressFill" style="width:0%"></div>
+          </div>
+
+          <div class="v5-live-split">
+            <div class="v5-stages-grid" id="v5StagesGrid"></div>
+            <div class="v5-log-panel">
+              <div class="v5-log-head">
+                <span>LIVE ACTIVITY LOG</span>
+                <span class="mono" id="v5LogCount">0 events</span>
+              </div>
+              <div class="v5-log-stream" id="v5LiveLog"></div>
+            </div>
+          </div>
+        </article>
+
+                <!-- CLICKABLE SESSION KPI SUMMARY STRIP -->
+        <section class="v5-kpi-strip hidden" id="v5KpiStrip">
+          <button type="button" class="v5-kpi-card" data-goto="players"><span>Players Edited</span><strong class="mono" id="kpiPlayersVal">0/0</strong></button>
+          <button type="button" class="v5-kpi-card" data-goto="faces"><span>Faces Relinked</span><strong class="mono" id="kpiFacesVal">0</strong></button>
+          <button type="button" class="v5-kpi-card" data-goto="minifaces"><span>Minifaces (DDS)</span><strong class="mono" id="kpiMinisVal">0</strong></button>
+          <button type="button" class="v5-kpi-card" data-goto="faces"><span>Enhanced Quality</span><strong class="mono" id="kpiEnhanceVal">0 FTEX</strong></button>
+          <button type="button" class="v5-kpi-card" data-goto="kits"><span>Team Kits</span><strong class="mono" id="kpiKitsVal">None</strong></button>
+          <button type="button" class="v5-kpi-card" data-goto="report"><span>StatCheck Audit</span><strong class="mono" id="kpiStatVal">SHA OK</strong></button>
+        </section>
+
+        <!-- FINAL OUTPUT DOWNLOAD CENTER -->
+        <article class="card v5-output-card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="card-icon sm gold">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </span>
+              <div>
+                <h3>Final Output Download Center</h3>
+                <p>Semua file divalidasi (SHA-256, FPK/FMDL read-back, DDS, PNG IHDR) sebelum tombol unduh diaktifkan.</p>
+              </div>
+            </div>
+            <div class="btn-row compact">
+              <button class="btn-outline sm" id="v5AuditModalBtn" type="button" disabled>Binary Audit</button>
+              <button class="btn-primary v5-dl-all-btn" id="v5DownloadAllBtn" type="button" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download All (.ZIP Package)
+              </button>
+            </div>
+          </div>
+
+          <div class="v5-outputs-grid">
+            <div class="v5-out-item">
+              <div class="v5-out-info">
+                <strong>Converted PES21 Team (.TED)</strong>
+                <span class="mono" id="v5OutTedMeta">Belum dibuat</span>
+              </div>
+              <button class="btn-outline sm" id="v5DlTedBtn" type="button" disabled>Download .TED</button>
+            </div>
+
+            <div class="v5-out-item">
+              <div class="v5-out-info">
+                <strong>Relinked Player Faces (.ZIP)</strong>
+                <span class="mono" id="v5OutFacesMeta">Tidak tersedia / belum scan</span>
+              </div>
+              <button class="btn-outline sm" id="v5DlFacesBtn" type="button" disabled>Download Faces</button>
+            </div>
+
+            <div class="v5-out-item">
+              <div class="v5-out-info">
+                <strong>Relinked Minifaces (.ZIP)</strong>
+                <span class="mono" id="v5OutMinisMeta">Tidak tersedia / belum scan</span>
+              </div>
+              <button class="btn-outline sm" id="v5DlMinisBtn" type="button" disabled>Download Minifaces</button>
+            </div>
+
+            <div class="v5-out-item">
+              <div class="v5-out-info">
+                <strong>Enhanced Faces Output (.ZIP)</strong>
+                <span class="mono" id="v5OutEnhancedMeta">Enhanced Off atau tidak ada face</span>
+              </div>
+              <button class="btn-outline sm" id="v5DlEnhancedBtn" type="button" disabled>Download Enhanced</button>
+            </div>
+
+            <div class="v5-out-item">
+              <div class="v5-out-info">
+                <strong>Relinked Kits (.ZIP)</strong>
+                <span class="mono" id="v5OutKitsMeta">Tidak tersedia / belum cocok</span>
+              </div>
+              <button class="btn-outline sm" id="v5DlKitsBtn" type="button" disabled>Download Kits</button>
+            </div>
+
+            <div class="v5-out-item highlight">
+              <div class="v5-out-info">
+                <strong>Complete Conversion Package (.ZIP)</strong>
+                <span class="mono" id="v5OutCompleteMeta">Selesaikan conversion dulu</span>
+              </div>
+              <button class="btn-primary sm" id="v5DlCompleteBtn" type="button" disabled>Download Package</button>
+            </div>
+
+            <div class="v5-out-item">
+              <div class="v5-out-info">
+                <strong>Conversion Report (.JSON)</strong>
+                <span class="mono" id="v5OutReportMeta">Belum ada laporan</span>
+              </div>
+              <button class="btn-outline sm" id="v5DlReportBtn" type="button" disabled>Download JSON</button>
+            </div>
+          </div>
+
+          <!-- QUICK LINKS TO OUTPUT INFORMATION PAGES -->
+          <div class="v5-info-shortcuts">
+            <span>Inspeksi Detail Session:</span>
+            <button class="btn-ghost-sm" data-goto="players">Player Editor</button>
+            <button class="btn-ghost-sm" data-goto="faces">Face Relinker</button>
+            <button class="btn-ghost-sm" data-goto="minifaces">Miniface Relinker</button>
+            <button class="btn-ghost-sm" data-goto="kits">Kit Relinker</button>
+            <button class="btn-ghost-sm" data-goto="report">Conversion Report</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================== VIEW 2: PLAYER EDITOR (OUTPUT INFO PAGE) ==================== -->
+      <div class="view-section" id="view-players">
+        <article class="card" style="margin-bottom: 16px;">
+          <div class="card-head">
+            <div>
+              <h3>Player Editor — Edited Attributes &amp; Player ID Mapping Report</h3>
+              <p id="apeStats">Otomatis menampilkan hasil Auto Edit dari Dashboard Conversion Session (tidak perlu upload ulang).</p>
+            </div>
+            <div class="editor-toolbar" style="flex-wrap: wrap;">
+              <input type="text" id="playerSearchInput" placeholder="Search player name or ID..." class="search-input" />
+              <select id="apeStatusFilter" class="select-input" style="width:148px">
+                <option value="ALL">Status: All</option>
+                <option value="EDITED">EDITED</option>
+                <option value="NOT EDITED">NOT EDITED</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+              <button class="btn-outline sm" id="apeDownload" type="button" disabled>Unduh PES21 (.TED)</button>
+              <button class="btn-ghost-sm" id="apeExportReport" type="button" disabled>Laporan JSON</button>
+            </div>
+          </div>
+          <div class="table-scroll tall">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th>PES21 ID</th>
+                  <th>PES 21 Original</th>
+                  <th>PES 18 Reference</th>
+                  <th>Player Matching Identifier</th>
+                  <th>Before &gt; After (Name, Position, Physical, Playstyle, COM Playstyle)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="apeBody">
+                <tr><td colspan="6" class="empty-cell">Jalankan START COMPLETE CONVERSION di Dashboard untuk melihat seluruh data pemain yang telah diedit.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 25-STAT BITFIELD INSPECTOR & CSV EXPORT -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Squad 25-Stat Bitfield Inspector</h3>
+              <p>Data lengkap 25 kemampuan PES 2021 dari tim hasil conversion session aktif.</p>
+            </div>
+            <div class="editor-toolbar">
+              <select id="statPresetSelect" class="select-input">
+                <option value="realistic">Stat Formula: Konami Realistic</option>
+                <option value="boost">Stat Formula: +3 Modern Boost</option>
+                <option value="classic">Stat Formula: -2 Classic Balance</option>
+              </select>
+              <button class="btn-primary sm" id="saveSquadEditsBtn" type="button">Apply Squad Edits</button>
+              <button class="btn-outline sm" id="exportCsvBtn" type="button">Export Full 25-Stat CSV</button>
+            </div>
+          </div>
+          <div class="table-scroll tall">
+            <table class="pro-table editable-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>No.</th><th>Pos</th><th>Age</th><th>Player ID</th>
+                  <th>Player Name (UTF-8)</th><th>Shirt Name</th><th>H / W</th><th>Decoded Core Stats (PES21)</th>
+                </tr>
+              </thead>
+              <tbody id="playerEditorBody">
+                <tr><td colspan="9" class="empty-cell">Jalankan Complete Conversion di Dashboard untuk memuat data skuad 25-stat.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================== VIEW 3: FACE RELINKER (OUTPUT INFO PAGE) ==================== -->
+      <div class="view-section" id="view-faces">
+        <article class="card afr-card">
+          <div class="card-head">
+            <div>
+              <h3>Face Relinker — Session Mapping, Enhanced Quality &amp; FPK/FMDL Validation</h3>
+              <p id="v5FaceInfoSummary">Menampilkan hasil Face ID Relinking &amp; Enhanced Face Quality (DXT5) dari Dashboard Conversion Session.</p>
+            </div>
+            <div class="editor-toolbar" style="flex-wrap:wrap">
+              <input type="text" id="v5FaceSearch" placeholder="Search player / Face ID..." class="search-input" />
+              <select id="v5FaceFilter" class="select-input" style="width:162px">
+                <option value="ALL">Status: All</option>
+                <option value="RELINKED">RELINKED</option>
+                <option value="FACE NOT FOUND">FACE NOT FOUND</option>
+                <option value="READY">READY (Pending)</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+              <button class="btn-primary sm" id="v5FaceRebuildBtn" type="button" disabled>Rebuild Face Output</button>
+              <button class="btn-outline sm" data-goto="dashboard" type="button">Dashboard</button>
+            </div>
+          </div>
+          <div class="table-scroll tall">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>PES18 Face ID</th>
+                  <th>PES21 Player ID</th>
+                  <th>Texture Validation &amp; Enhanced Quality</th>
+                  <th>Manual Face Override</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="v5FaceInfoBody">
+                <tr><td colspan="6" class="empty-cell">Menunggu hasil Dashboard Conversion Session.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================== VIEW 4: MINIFACE RELINKER (OUTPUT INFO PAGE) ==================== -->
+      <div class="view-section" id="view-minifaces">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Miniface Relinker — DDS Mapping &amp; Header Validation</h3>
+              <p id="v5MiniInfoSummary">Menampilkan mapping DDS miniface (Original ID &rarr; Target PES21 ID) dari Dashboard Conversion Session.</p>
+            </div>
+            <div class="editor-toolbar" style="flex-wrap:wrap">
+              <input type="text" id="v5MiniSearch" placeholder="Search player / ID..." class="search-input" />
+              <select id="v5MiniFilter" class="select-input" style="width:150px">
+                <option value="ALL">Status: All</option>
+                <option value="RELINKED">RELINKED</option>
+                <option value="MISSING">MISSING</option>
+                <option value="INVALID DDS">INVALID DDS</option>
+              </select>
+              <button class="btn-outline sm" data-goto="dashboard" type="button">Dashboard</button>
+            </div>
+          </div>
+          <div class="table-scroll tall">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th>Player Name</th>
+                  <th>Original ID (PES18)</th>
+                  <th>Target ID (PES21)</th>
+                  <th>Source DDS Path</th>
+                  <th>Output LiveCPK Path &amp; Size</th>
+                  <th>Validation</th>
+                </tr>
+              </thead>
+              <tbody id="v5MiniInfoBody">
+                <tr><td colspan="6" class="empty-cell">Menunggu hasil Dashboard Conversion Session.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================== VIEW 5: KIT RELINKER (OUTPUT INFO PAGE) ==================== -->
+      <div class="view-section" id="view-kits">
+        <article class="card akr-hero-card">
+          <div class="card-head">
+            <div>
+              <h3>Kit Relinker — Team Matching &amp; Jersey Preview</h3>
+              <p id="v5KitInfoSummary">Menampilkan hasil matching kit (Team Name, Team ID, Codename, Home/Away/GK Kit) dari Dashboard Conversion Session.</p>
+            </div>
+            <div class="btn-row compact">
+              <button class="btn-primary sm" id="v5KitRebuildBtn" type="button" disabled>Rebuild Kit Output</button>
+              <button class="btn-outline sm" data-goto="dashboard" type="button">Kembali ke Dashboard</button>
+            </div>
+          </div>
+
+          <div class="table-scroll" style="margin-bottom: 16px;">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th>PES21 Team</th>
+                  <th>Codename</th>
+                  <th>Matched Kit Folder</th>
+                  <th>Matching Method &amp; Info</th>
+                  <th>Manual Folder Override</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="v5KitInfoBody">
+                <tr><td colspan="6" class="empty-cell">Menunggu hasil Dashboard Conversion Session.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="akr-preview-grid" id="v5KitPreviewGrid">
+            <div class="empty-state">Preview Home Kit, Away Kit, dan GK Kit akan tampil otomatis setelah conversion selesai.</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================== VIEW 6: CONVERSION REPORT (OUTPUT INFO PAGE) ==================== -->
+      <div class="view-section" id="view-report">
+        <div class="section-grid-2">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>13-Stage Pipeline Execution Report</h3>
+                <p>Status aktual, durasi eksekusi, dan detail setiap tahap conversion.</p>
+              </div>
+              <button class="btn-primary sm" id="v5ReportDlJsonBtn" type="button" disabled>Download JSON Report</button>
+            </div>
+            <div class="table-scroll tall">
+              <table class="pro-table">
+                <thead>
+                  <tr><th>#</th><th>Stage</th><th>Status</th><th>Time</th><th>Details</th></tr>
+                </thead>
+                <tbody id="v5ReportStagesBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h3>Independent StatCheck Audit (PES18 vs PES21)</h3>
+                  <p>Verifikasi bitfield independen untuk memastikan seluruh stats pemain akurat.</p>
+                </div>
+              </div>
+              <div id="v5ReportStatCheck">
+                <div class="empty-state">StatCheck otomatis akan tampil di sini setelah Stage 12 selesai.</div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h3>Warnings &amp; Errors</h3>
+                  <p>Catatan diagnostik selama sesi conversion berjalan.</p>
+                </div>
+              </div>
+              <div class="logs-console" id="v5ReportWarnings" style="height:210px"></div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Standalone StatCheck mount host -->
+        <div id="scMountHost"></div>
+      </div>
+
+      <!-- ==================== VIEW 7: TEAM & TACTICS ==================== -->
+      <div class="view-section" id="view-converter">
+        <div class="section-grid-2">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Team Metadata &amp; Club Identity</h3>
+                <p>Data tim aktif dari Dashboard Session (termasuk Stadium PES21 di <code>0x00B2</code>).</p>
+              </div>
+              <button class="btn-primary sm" id="saveTeamMetaBtn">Apply Changes</button>
+            </div>
+            <div class="form-grid">
+              <label><span>Team Full Name (UTF-8)</span><input type="text" id="editTeamName" maxlength="68" /></label>
+              <label><span>3-Letter Short Name</span><input type="text" id="editShortName" maxlength="3" class="mono uppercase" /></label>
+              <label><span>Home Stadium Name (0x00B2)</span><input type="text" id="editStadiumName" maxlength="120" /></label>
+              <label><span>Manager Name</span><input type="text" id="editManagerName" maxlength="46" /></label>
+              <label><span>Manager ID (uint32)</span><input type="number" id="editManagerId" min="1" max="9999999" class="mono" /></label>
+              <label><span>Emblem PNG Filename</span><input type="text" id="editEmblemFile" maxlength="60" class="mono" /></label>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Kit Slots &amp; PNG Mapping</h3>
+                <p>Slot kit di dalam biner .TED PES21 hasil conversion.</p>
+              </div>
+              <span class="mono-pill" id="kitBitfieldPreview">Base: 0x00000000</span>
+            </div>
+            <div class="kits-list" id="kitsEditorList">
+              <div class="empty-state">Jalankan Complete Conversion di Dashboard untuk memeriksa slot kit.</div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card" style="margin-top: 16px;">
+          <div class="card-head">
+            <div>
+              <h3>Tactical Formation Preview (Preset 1)</h3>
+              <p>Koordinat formasi dari Game Plan binary block PES 2021 (<code>0x03C4</code>).</p>
+            </div>
+            <span class="mono-pill" id="formationSummaryBadge">No Tactics Loaded</span>
+          </div>
+          <div class="tactics-wrap">
+            <canvas id="tacticsCanvas" width="760" height="360"></canvas>
+            <div class="tactics-side" id="tacticsLineupList">
+              <div class="empty-state">Koordinat Starting XI akan muncul setelah conversion berjalan.</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================== VIEW 8: RELINK ID TEAM ==================== -->
+      <div class="view-section" id="view-relink">
+        <div class="section-grid-2">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Team ID Relink Controller</h3>
+                <p>Remap Team ID pada 4 pointer biner sekaligus dengan penandatanganan ulang SHA-256.</p>
+              </div>
+            </div>
+            <div class="relink-hero-box">
+              <div>
+                <span class="lbl">CURRENT TEAM ID</span>
+                <strong id="relinkCurrentId" class="big-mono">—</strong>
+              </div>
+              <div class="relink-arrow">&rarr;</div>
+              <div>
+                <span class="lbl">TARGET TEAM ID</span>
+                <input type="number" id="relinkTargetIdInput" min="1" max="65535" placeholder="e.g. 199" class="big-input mono" />
+              </div>
+            </div>
+
+            <div class="preset-slots">
+              <span>Quick PES21 Slots:</span>
+              <div class="preset-btns">
+                <button class="btn-chip" data-preset-id="199">199 (OEL / Custom)</button>
+                <button class="btn-chip" data-preset-id="2298">2298 (PEU League)</button>
+                <button class="btn-chip" data-preset-id="4001">4001 (Other Europe)</button>
+                <button class="btn-chip" data-preset-id="5100">5100 (Custom Slot)</button>
+              </div>
+            </div>
+
+            <div class="relink-options">
+              <label class="checkbox-row">
+                <input type="checkbox" id="relinkPatchKitBitfield" checked />
+                <span>Recalculate Kit Slot Bitfields <code>(TeamID &lt;&lt; 14) | SlotFlag</code></span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="relinkRemapPlayerIds" />
+                <span>Shift Player IDs starting at:</span>
+                <input type="number" id="relinkPlayerBaseInput" value="1048576" min="50000" max="16777000" class="inline-num mono" />
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-primary" id="applyFullRelinkBtn">Apply Relink to Active Team</button>
+              <button class="btn-outline" id="directRelinkDownloadBtn">Direct Relink &amp; Download .TED</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Binary Pointer Map</h3>
+                <p>Offset heksadesimal yang diperbarui saat Team ID relink.</p>
+              </div>
+            </div>
+            <table class="pro-table">
+              <thead><tr><th>Pointer</th><th>PES18</th><th>PES21</th><th>Computed Value</th></tr></thead>
+              <tbody id="relinkPointerTable">
+                <tr><td>Team Header ID</td><td class="mono">0x0000</td><td class="mono">0x0000</td><td class="mono" id="ptrVal0">—</td></tr>
+                <tr><td>Squad Roster Header</td><td class="mono">0x0238</td><td class="mono">0x02A4</td><td class="mono" id="ptrVal1">—</td></tr>
+                <tr><td>Game Plan Header</td><td class="mono">0x02DC</td><td class="mono">0x03C0</td><td class="mono" id="ptrVal2">—</td></tr>
+                <tr><td>Home Kit Slot ID</td><td class="mono">0x001C</td><td class="mono">0x0030 / 0x0634</td><td class="mono" id="ptrVal3">—</td></tr>
+                <tr><td>Away Kit Slot ID</td><td class="mono">0x0020</td><td class="mono">0x0034 / 0x06B8</td><td class="mono" id="ptrVal4">—</td></tr>
+                <tr><td>GK Kit Slot ID</td><td class="mono">0x0024</td><td class="mono">0x0038 / 0x073C</td><td class="mono" id="ptrVal5">—</td></tr>
+                <tr><td>3rd Kit Slot ID</td><td class="mono">0x0028</td><td class="mono">0x003C / 0x07C0</td><td class="mono" id="ptrVal6">—</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 9: DATABASE & SIDER ==================== -->
+      <div class="view-section" id="view-database">
+        <div class="section-grid-2">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Sider Companion &amp; Database Exporter</h3>
+                <p>Generate PC PES 2021 Sider files (<code>map_teams.txt</code>, Lua verifier) &amp; JSON backup.</p>
+              </div>
+            </div>
+            <div class="export-cards">
+              <div class="exp-item">
+                <div><strong>Universal Team Schema (.JSON)</strong><span>Complete decoded squad, all 25 stats, stadium, tactics &amp; kits</span></div>
+                <button class="btn-outline sm" id="exportJsonBtn">Download JSON</button>
+              </div>
+              <div class="exp-item">
+                <div><strong>Sider Kitserver Mapping (map_teams.txt)</strong><span>Auto-formatted entry using target Team ID &amp; club folder</span></div>
+                <button class="btn-outline sm" id="exportKitMapBtn">Download TXT</button>
+              </div>
+              <div class="exp-item">
+                <div><strong>Sider Companion Module (team_audit.lua)</strong><span>Lightweight Lua script with escaped team strings</span></div>
+                <button class="btn-primary sm" id="exportSiderLuaBtn">Download .LUA</button>
+              </div>
+            </div>
+
+            <div class="code-preview-box">
+              <div class="code-preview-head">
+                <span>Generated Sider / Companion Preview</span>
+                <button class="btn-ghost-sm" id="copyPreviewBtn">Copy</button>
+              </div>
+              <pre id="siderPreviewCode">-- Jalankan Complete Conversion di Dashboard untuk men-generate Sider preview.</pre>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Live Binary Hex Inspector &amp; Logs</h3>
+                <p>Inspeksi payload PES21 yang sudah didekripsi &amp; log sistem.</p>
+              </div>
+              <div class="btn-row compact">
+                <button class="btn-ghost-sm active" id="tabHexBtn">Hex View</button>
+                <button class="btn-ghost-sm" id="tabLogsBtn">Audit Logs</button>
+              </div>
+            </div>
+
+            <div id="hexPanel">
+              <div class="hex-controls">
+                <select id="hexSectionSelect" class="select-input">
+                  <option value="0">0x0000 — Team Header &amp; Kit IDs</option>
+                  <option value="104">0x0068 / 0x0098 — Club &amp; Stadium Strings</option>
+                  <option value="568">0x0238 / 0x02A4 — Squad Player IDs</option>
+                  <option value="732">0x02DC / 0x03C0 — Tactics &amp; Formation</option>
+                  <option value="1360">0x0550 / 0x0634 — Kit Definitions</option>
+                  <option value="2020">0x07E4 / 0x08C8 — First Player Record</option>
+                </select>
+                <span class="mono-pill" id="hexMetaInfo">Payload: 0 B</span>
+              </div>
+              <pre class="hex-viewer" id="hexViewerOutput">Jalankan Complete Conversion di Dashboard untuk inspeksi heksadesimal payload PES21.</pre>
+            </div>
+
+            <div id="logsPanel" class="hidden">
+              <div class="logs-head">
+                <span class="mono-pill" id="logCountBadge">0 entries</span>
+                <button class="btn-ghost-sm" id="clearLogsBtn">Clear Logs</button>
+              </div>
+              <div class="logs-console" id="logsConsole"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 10: SETTINGS ==================== -->
+      <div class="view-section" id="view-settings">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Studio Preferences &amp; Binary Engine Configuration</h3>
+              <p>Pengaturan global untuk compiler PES18 &rarr; PES21 v5.0.</p>
+            </div>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <div><strong>Output Filename Prefix</strong><span>Prefix otomatis untuk file output PES 2021 .ted</span></div>
+              <input type="text" id="prefFilePrefix" value="PES21_" class="select-input mono" />
+            </label>
+            <label class="setting-row">
+              <div><strong>Strict UTF-8 Null-Padding</strong><span>Mengosongkan sisa buffer string untuk mencegah karakter sisa donor</span></div>
+              <input type="checkbox" id="prefStrictPadding" checked />
+            </label>
+            <label class="setting-row">
+              <div><strong>Auto-Sanitize Duplicate Jersey Numbers</strong><span>Otomatis memperbaiki nomor punggung ganda (1–99)</span></div>
+              <input type="checkbox" id="prefFixNumbers" checked />
+            </label>
+            <label class="setting-row">
+              <div><strong>Preserve Appearance / Face Binary Block (60 Bytes)</strong><span>Mentransfer blok 60-byte penampilan PES18 (+0x80) ke PES21 (+0xFC)</span></div>
+              <input type="checkbox" id="prefKeepAppearance" checked />
+            </label>
+            <label class="setting-row">
+              <div><strong>Pemain Lebih Daripada Skuad Donor</strong><span>Mode penanganan jika skuad PES18 lebih besar dari donor PES21</span></div>
+              <select id="optExtraPlayers" class="select-input">
+                <option value="fit">Muat ikut slot donor (buang simpanan terlemah)</option>
+                <option value="add">Cipta pemain baru (eksperimen)</option>
+              </select>
+            </label>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================== VIEW 11: ABOUT & SPECS ==================== -->
+      <div class="view-section" id="view-about">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>PES 2018 Team Convert PES 2021 — PES Player Studio v5.1.0</h3>
+              <p>All-in-One desktop web conversion studio by Relxzor &amp; Figo Patch.</p>
+            </div>
+          </div>
+          <div class="specs-grid">
+            <div class="spec-box">
+              <h4>Unified 13-Stage Conversion Pipeline</h4>
+              <p>Menyatukan Team Conversion (SHA-256), Auto Player Editor (25-stat + Playstyle + COM), Face ID Relinker (FPK/FMDL), Miniface DDS Relinker, Enhanced Face Quality (DXT5 Gamma), Kit Relinker, dan StatCheck dalam satu klik.</p>
+            </div>
+            <div class="spec-box">
+              <h4>Single Source of Truth Player ID Map</h4>
+              <p>Pemetaan Player ID PES18 &rarr; PES21 dari tahap Auto Edit langsung diteruskan ke Face Relinker, Miniface Relinker, dan Conversion Report agar tidak pernah terjadi inkonsistensi pencocokan ulang.</p>
+            </div>
+            <div class="spec-box">
+              <h4>Resumable Stage Recovery &amp; Strict Validation</h4>
+              <p>Setiap output divalidasi (SHA-256, alignment 16-byte FPK, FMDL block length, DDS header, PNG IHDR) sebelum tombol download aktif. Tahap yang gagal dapat dilanjutkan tanpa mengulang tahap yang sudah sukses.</p>
+            </div>
+            <div class="spec-box">
+              <h4>Copyright &amp; Proprietary Notice</h4>
+              <p>&copy; 2026 <strong>Relxzor &amp; Figo Patch</strong>. All Rights Reserved. Licensed for single-user personal and modding use only. Independent modding utility not affiliated with Konami.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <!-- FUTURISTIC 3-SECOND CENTER COPYRIGHT OVERLAY -->
+  <div class="fx-copyright-overlay hidden" id="fxCopyrightOverlay" aria-hidden="true">
+    <div class="fx-copyright-hud">
+      <div class="fx-scanline"></div>
+      <span class="fx-corner tl"></span>
+      <span class="fx-corner tr"></span>
+      <span class="fx-corner bl"></span>
+      <span class="fx-corner br"></span>
+      <div class="fx-kicker">COMPLETE CONVERSION // SHA-256 SIGNED</div>
+      <div class="fx-main-text">Copyright Relxzor And Figo Patch</div>
+      <div class="fx-progress-track"><div class="fx-progress-fill" id="fxProgressFill"></div></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- MODAL FOR AUDIT / ZOOM -->
+  <div class="modal-backdrop hidden" id="detailsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">Studio Details</h3>
+        <button class="btn-ghost-sm" id="closeModalBtn">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- CORE ENGINES + UNIFIED v5 ORCHESTRATOR (STRICT LOAD ORDER, ZERO GLOBAL COLLISIONS) -->
+  <script src="script.js"></script>
+  <script src="auto-player-editor.js"></script>
+  <script src="auto-face-relinker.js"></script>
+  <script src="auto-kit-relinker.js"></script>
+  <script src="stat-check.js"></script>
+  <script src="unified-studio.js"></script>
+</body>
+</html>
