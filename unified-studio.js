@@ -997,6 +997,12 @@
             dec[offFlag] &= ~0x03;
             fixed++;
           }
+          const offCopy = m21.PLAYERS_START + slot * m21.PLAYER_STRIDE + 0xf8;
+          const copyFrom = readU32(dec, offCopy);
+          if (copyFrom && copyFrom !== pid) {
+            writeU32(dec, offCopy, 0);
+            fixed++;
+          }
           // Sync body skin tone (+0x11D, 3 bits) from PES18 appearance byte +0x21 (PES18 0xA1 -> PES21 0x11D)
           const row = faceRows.find((r) => r.status === 'RELINKED' && r.pes21Id === pid);
           const source = row && players18.find((p) => p.id === row.pes18Id);
